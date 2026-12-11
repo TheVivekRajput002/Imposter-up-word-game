@@ -12,9 +12,7 @@ import {
   Smartphone,
   VenetianMask,
 } from 'lucide-react';
-import { CLIENT_EVENTS } from '@/shared/events';
 import type { AckResponse, PublicRoomState } from '@/shared/types';
-import { getSocket } from '@/store/socket';
 import {
   getSavedDisplayName,
   saveDisplayName,
@@ -43,7 +41,7 @@ export default function HomePage() {
     setName(getSavedDisplayName());
   }, []);
 
-  const handleCreateRoom = (e: FormEvent) => {
+  const handleCreateRoom = async (e: FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
@@ -60,26 +58,30 @@ export default function HomePage() {
     saveDisplayName(trimmed);
     resetRoom();
 
-    const socket = getSocket();
-    socket.emit(
-      CLIENT_EVENTS.ROOM_CREATE,
-      { name: trimmed },
-      (res: AckResponse<CreateAckData>) => {
+    try {
+      const response = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmed }),
+      });
+      const res = (await response.json()) as AckResponse<CreateAckData>;
+      if (!res?.ok) {
+        setError(res?.error ?? 'Could not create room.');
         setCreating(false);
-        if (!res?.ok) {
-          setError(res?.error ?? 'Could not create room.');
-          return;
-        }
-        saveRoomSession({
-          code: res.data.code,
-          playerId: res.data.playerId,
-          token: res.data.token,
-        });
-        setPlayerId(res.data.playerId);
-        setRoom(res.data.state);
-        router.push(`/room/${res.data.code}`);
+        return;
       }
-    );
+      saveRoomSession({
+        code: res.data.code,
+        playerId: res.data.playerId,
+        token: res.data.token,
+      });
+      setPlayerId(res.data.playerId);
+      setRoom(res.data.state);
+      router.push(`/room/${res.data.code}`);
+    } catch {
+      setError('Network error — could not create room.');
+      setCreating(false);
+    }
   };
 
   const handleJoinByCode = (e: FormEvent) => {

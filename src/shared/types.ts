@@ -31,6 +31,7 @@ export interface Player {
   connected: boolean;
   score: number;
   joinedAt: number;
+  lastSeenAt?: number;
 }
 
 export interface ClueEntry {

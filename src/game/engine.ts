@@ -73,6 +73,7 @@ export function createPlayer(
     connected: socketId !== null,
     score: 0,
     joinedAt: now,
+    lastSeenAt: now,
   };
 }
 
@@ -745,6 +746,85 @@ function getEligibleVoteCandidates(room: Room): string[] {
   }
   const existingSet = new Set(room.players.map((p) => p.id));
   return room.round.turnOrder.filter((id) => existingSet.has(id));
+}
+
+/**
+ * Reconciles serverless room state against the current timestamp:
+ * - Marks players stale (> 15s without heartbeat) as disconnected
+ * - Transfers host if disconnected > 30s (total > 45s since lastSeenAt)
+ * - Advances expired phase timers (clues, discussion, voting/revote, guess)
+ * - Skips disconnected player's turn in clues after 30s
+ *
+ * Returns true if the room state was mutated.
+ */
+export function reconcileRoom(
+  room: Room,
+  now: number = Date.now()
+): { changed: boolean; notice: string | null } {
+  let changed = false;
+  let notice: string | null = null;
+
+  const STALE_MS = 15_000;
+  const HOST_TRANSFER_TOTAL_MS = 45_000; // 15s stale + 30s grace
+  const TURN_DISCONNECT_SKIP_MS = 30_000;
+
+  // 1. Update connection status based on heartbeat timestamps
+  for (const player of room.players) {
+    if (player.lastSeenAt === undefined) continue;
+    const shouldBeConnected = now - player.lastSeenAt <= STALE_MS;
+    if (player.connected !== shouldBeConnected) {
+      player.connected = shouldBeConnected;
+      changed = true;
+    }
+  }
+
+  // 2. Host transfer if host has been offline > 30s
+  const currentHost = room.players.find((p) => p.id === room.hostId);
+  if (
+    currentHost &&
+    !currentHost.connected &&
+    currentHost.lastSeenAt !== undefined &&
+    now - currentHost.lastSeenAt >= HOST_TRANSFER_TOTAL_MS
+  ) {
+    const nextHost = transferHost(room);
+    if (nextHost && nextHost.id !== currentHost.id) {
+      changed = true;
+      notice = `${nextHost.name} is now the host.`;
+    }
+  }
+
+  // 3. Disconnected current turn skip in clues
+  if (room.phase === 'clues' && room.round) {
+    const currentId = room.round.turnOrder[room.round.turnIndex];
+    const currentPlayer = room.players.find((p) => p.id === currentId);
+    if (
+      currentPlayer &&
+      !currentPlayer.connected &&
+      currentPlayer.lastSeenAt !== undefined &&
+      now - currentPlayer.lastSeenAt >= STALE_MS + TURN_DISCONNECT_SKIP_MS
+    ) {
+      const { skipped } = skipCurrentTurn(room, now);
+      if (skipped) changed = true;
+    }
+  }
+
+  // 4. Phase timer expiration
+  if (room.phaseEndsAt !== null && now >= room.phaseEndsAt) {
+    if (room.phase === 'clues') {
+      const { skipped } = skipCurrentTurn(room, now);
+      if (skipped) changed = true;
+    } else if (room.phase === 'discussion') {
+      const res = endDiscussion(room, null, now);
+      if (res.ok) changed = true;
+    } else if (room.phase === 'voting' || room.phase === 'revote') {
+      resolveVoting(room, now);
+      changed = true;
+    } else if (room.phase === 'guess') {
+      if (resolveGuessTimeout(room, now)) changed = true;
+    }
+  }
+
+  return { changed, notice };
 }
 
 /**

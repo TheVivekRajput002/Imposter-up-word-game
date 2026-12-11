@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { use, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -19,7 +19,6 @@ import { ResultView } from '@/components/ResultView';
 import { RevealCard } from '@/components/RevealCard';
 import { TurnList } from '@/components/TurnList';
 import { VoteGrid } from '@/components/VoteGrid';
-import { CLIENT_EVENTS, SERVER_EVENTS } from '@/shared/events';
 import type {
   AckResponse,
   CategoryInfo,
@@ -28,7 +27,6 @@ import type {
   RoundResultPayload,
   Settings,
 } from '@/shared/types';
-import { getSocket } from '@/store/socket';
 import {
   clearRoomSession,
   getRoomSession,
@@ -38,13 +36,26 @@ import {
 } from '@/store/storage';
 import { useGameStore } from '@/store/useGameStore';
 
-interface JoinAckData {
+interface PollData {
+  state: PublicRoomState;
+  privateInfo: PrivateRoundInfo | null;
+  result: RoundResultPayload | null;
+  kicked: boolean;
+  authenticated: boolean;
+}
+
+interface JoinData {
   code: string;
   playerId: string;
   token: string;
   state: PublicRoomState;
+}
+
+interface ActionData {
+  state?: PublicRoomState;
   privateInfo?: PrivateRoundInfo | null;
   result?: RoundResultPayload | null;
+  left?: boolean;
 }
 
 export default function RoomPage({
@@ -71,7 +82,6 @@ export default function RoomPage({
     setRoom,
     setPrivateInfo,
     setResult,
-    setClosedReason,
     setKickedReason,
     clearNotice,
     resetRoom,
@@ -84,11 +94,13 @@ export default function RoomPage({
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const pollingRef = useRef(false);
+
   useEffect(() => {
     setJoinName(getSavedDisplayName());
   }, []);
 
-  // Load categories from API (names and counts only)
+  // Load categories (names and counts only)
   useEffect(() => {
     fetch('/api/categories')
       .then((res) => res.json())
@@ -102,142 +114,166 @@ export default function RoomPage({
       });
   }, []);
 
-  const attemptRejoin = useCallback(() => {
+  const fetchRoomState = useCallback(async () => {
+    if (pollingRef.current) return;
+    pollingRef.current = true;
+
     const saved = getRoomSession(code);
-    if (!saved) {
-      setCheckingSession(false);
-      return;
+    const headers: Record<string, string> = {};
+    if (saved) {
+      headers['x-player-id'] = saved.playerId;
+      headers['x-player-token'] = saved.token;
     }
 
-    const socket = getSocket();
-    socket.emit(
-      CLIENT_EVENTS.ROOM_REJOIN,
-      {
-        code: saved.code,
-        playerId: saved.playerId,
-        token: saved.token,
-      },
-      (res: AckResponse<JoinAckData>) => {
+    try {
+      const response = await fetch(`/api/rooms/${encodeURIComponent(code)}`, {
+        method: 'GET',
+        headers,
+        cache: 'no-store',
+      });
+
+      if (response.status === 404) {
+        clearRoomSession(code);
+        setRoomExpired(true);
         setCheckingSession(false);
-        if (!res?.ok) {
-          if (res?.error === 'Room expired') {
-            clearRoomSession(code);
-            setRoomExpired(true);
-          } else {
-            clearRoomSession(code);
-          }
-          return;
-        }
-        setRoomExpired(false);
-        setPlayerId(res.data.playerId);
-        setRoom(res.data.state);
-        if (res.data.privateInfo) {
-          setPrivateInfo(res.data.privateInfo);
-        }
-        if (res.data.result) {
-          setResult(res.data.result);
-        }
+        setConnected(true);
+        return;
       }
-    );
-  }, [code, setPlayerId, setPrivateInfo, setResult, setRoom]);
 
-  // Wire Socket.IO listeners & auto-rejoin
-  useEffect(() => {
-    const socket = getSocket();
-    setConnected(socket.connected);
-
-    const onConnect = () => {
+      const json = (await response.json()) as AckResponse<PollData>;
       setConnected(true);
-      attemptRejoin();
-    };
 
-    const onDisconnect = () => {
-      setConnected(false);
-    };
-
-    const onRoomState = (nextState: PublicRoomState) => {
-      if (nextState.code === code) {
-        setRoom(nextState);
-        setActionError(null);
-      }
-    };
-
-    const onRoundPrivate = (info: PrivateRoundInfo) => {
-      setPrivateInfo(info);
-    };
-
-    const onRoundResult = (payload: RoundResultPayload) => {
-      setResult(payload);
-    };
-
-    const onRoomClosed = (payload: { reason?: string }) => {
-      clearRoomSession(code);
-      setClosedReason(payload?.reason ?? 'Room closed.');
-    };
-
-    const onRoomKicked = (payload: { reason?: string }) => {
-      clearRoomSession(code);
-      setKickedReason(payload?.reason ?? 'You were removed from the room.');
-    };
-
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
-    socket.on(SERVER_EVENTS.ROOM_STATE, onRoomState);
-    socket.on(SERVER_EVENTS.ROUND_PRIVATE, onRoundPrivate);
-    socket.on(SERVER_EVENTS.ROUND_RESULT, onRoundResult);
-    socket.on(SERVER_EVENTS.ROOM_CLOSED, onRoomClosed);
-    socket.on(SERVER_EVENTS.ROOM_KICKED, onRoomKicked);
-
-    if (socket.connected) {
-      // If we already have matching room state from create, no need to block
-      if (room?.code === code && playerId) {
+      if (!json.ok) {
         setCheckingSession(false);
-      } else {
-        attemptRejoin();
+        return;
       }
-    }
 
-    return () => {
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
-      socket.off(SERVER_EVENTS.ROOM_STATE, onRoomState);
-      socket.off(SERVER_EVENTS.ROUND_PRIVATE, onRoundPrivate);
-      socket.off(SERVER_EVENTS.ROUND_RESULT, onRoundResult);
-      socket.off(SERVER_EVENTS.ROOM_CLOSED, onRoomClosed);
-      socket.off(SERVER_EVENTS.ROOM_KICKED, onRoomKicked);
-    };
+      const data = json.data;
+      setRoomExpired(false);
+
+      if (saved && data.kicked) {
+        clearRoomSession(code);
+        setKickedReason('You were removed from the room.');
+        setCheckingSession(false);
+        return;
+      }
+
+      if (saved && data.authenticated) {
+        setPlayerId(saved.playerId);
+      } else if (saved && !data.authenticated) {
+        clearRoomSession(code);
+        setPlayerId(null);
+      }
+
+      setRoom(data.state);
+      if (data.privateInfo) {
+        setPrivateInfo(data.privateInfo);
+      }
+      if (data.result) {
+        setResult(data.result);
+      }
+      setCheckingSession(false);
+    } catch {
+      setConnected(false);
+      setCheckingSession(false);
+    } finally {
+      pollingRef.current = false;
+    }
   }, [
-    attemptRejoin,
     code,
-    playerId,
-    room?.code,
-    setClosedReason,
     setConnected,
     setKickedReason,
+    setPlayerId,
     setPrivateInfo,
     setResult,
     setRoom,
   ]);
 
-  const emitAction = <T = undefined>(
-    event: string,
-    payload: unknown,
-    onSuccess?: (data: T) => void
-  ) => {
+  // Poll room state every 1s (pauses in background tabs, refreshes immediately on focus)
+  useEffect(() => {
+    fetchRoomState();
+
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      fetchRoomState();
+    }, 1000);
+
+    const onVisibilityOrFocus = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchRoomState();
+      }
+    };
+
+    window.addEventListener('focus', onVisibilityOrFocus);
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+    };
+  }, [fetchRoomState]);
+
+  const sendAction = async (action: string, payload: unknown = {}) => {
+    const saved = getRoomSession(code);
+    if (!saved) {
+      setActionError('Session expired. Please rejoin.');
+      return;
+    }
+
     setBusy(true);
     setActionError(null);
-    const socket = getSocket();
-    socket.emit(event, payload, (res: AckResponse<T>) => {
+
+    try {
+      const response = await fetch(
+        `/api/rooms/${encodeURIComponent(code)}/action`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-player-id': saved.playerId,
+            'x-player-token': saved.token,
+          },
+          body: JSON.stringify({ action, payload }),
+        }
+      );
+
+      const res = (await response.json()) as AckResponse<ActionData>;
       setBusy(false);
+
       if (!res?.ok) {
+        if (response.status === 404) {
+          clearRoomSession(code);
+          setRoomExpired(true);
+          return;
+        }
         setActionError(res?.error ?? 'Action failed.');
         return;
       }
-      onSuccess?.(res.data);
-    });
+
+      if (res.data?.left) {
+        clearRoomSession(code);
+        resetRoom();
+        router.push('/');
+        return;
+      }
+
+      if (res.data?.state) {
+        setRoom(res.data.state);
+      }
+      if (res.data?.privateInfo !== undefined) {
+        setPrivateInfo(res.data.privateInfo);
+      }
+      if (res.data?.result !== undefined) {
+        setResult(res.data.result);
+      }
+    } catch {
+      setBusy(false);
+      setActionError('Network error. Please try again.');
+    }
   };
 
-  const handleJoin = (e: FormEvent) => {
+  const handleJoin = async (e: FormEvent) => {
     e.preventDefault();
     const trimmed = joinName.trim();
     if (!trimmed) {
@@ -248,39 +284,39 @@ export default function RoomPage({
     setBusy(true);
     setActionError(null);
 
-    const socket = getSocket();
-    socket.emit(
-      CLIENT_EVENTS.ROOM_JOIN,
-      { code, name: trimmed },
-      (res: AckResponse<JoinAckData>) => {
-        setBusy(false);
-        if (!res?.ok) {
-          if (res?.error === 'Room expired') {
-            setRoomExpired(true);
-          } else {
-            setActionError(res?.error ?? 'Could not join room.');
-          }
-          return;
+    try {
+      const response = await fetch(
+        `/api/rooms/${encodeURIComponent(code)}/join`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: trimmed }),
         }
-        setRoomExpired(false);
-        saveRoomSession({
-          code: res.data.code,
-          playerId: res.data.playerId,
-          token: res.data.token,
-        });
-        setPlayerId(res.data.playerId);
-        setRoom(res.data.state);
-      }
-    );
-  };
+      );
+      const res = (await response.json()) as AckResponse<JoinData>;
+      setBusy(false);
 
-  const handleLeave = () => {
-    const socket = getSocket();
-    socket.emit(CLIENT_EVENTS.ROOM_LEAVE, {}, () => {
-      clearRoomSession(code);
-      resetRoom();
-      router.push('/');
-    });
+      if (!res?.ok) {
+        if (response.status === 404 || res?.error === 'Room expired') {
+          setRoomExpired(true);
+        } else {
+          setActionError(res?.error ?? 'Could not join room.');
+        }
+        return;
+      }
+
+      setRoomExpired(false);
+      saveRoomSession({
+        code: res.data.code,
+        playerId: res.data.playerId,
+        token: res.data.token,
+      });
+      setPlayerId(res.data.playerId);
+      setRoom(res.data.state);
+    } catch {
+      setBusy(false);
+      setActionError('Network error — could not join room.');
+    }
   };
 
   // Room expired / closed / kicked states
@@ -293,7 +329,7 @@ export default function RoomPage({
     const message =
       kickedReason ||
       closedReason ||
-      'This room no longer exists or the server restarted.';
+      'This room no longer exists or has expired.';
 
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
@@ -430,7 +466,7 @@ export default function RoomPage({
 
         <button
           type="button"
-          onClick={handleLeave}
+          onClick={() => sendAction('leave')}
           className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 text-xs font-semibold text-slate-300 transition hover:border-rose-500/40 hover:text-rose-300"
         >
           <LogOut className="h-3.5 w-3.5" />
@@ -460,12 +496,12 @@ export default function RoomPage({
           playerId={playerId}
           categories={categories}
           onUpdateSettings={(patch: Partial<Settings>) =>
-            emitAction(CLIENT_EVENTS.ROOM_SETTINGS, patch)
+            sendAction('settings', patch)
           }
           onKick={(targetId: string) =>
-            emitAction(CLIENT_EVENTS.ROOM_KICK, { playerId: targetId })
+            sendAction('kick', { playerId: targetId })
           }
-          onStart={() => emitAction(CLIENT_EVENTS.GAME_START, {})}
+          onStart={() => sendAction('start')}
           error={actionError}
           busy={busy}
         />
@@ -509,7 +545,7 @@ export default function RoomPage({
             <button
               type="button"
               disabled={busy}
-              onClick={() => emitAction(CLIENT_EVENTS.GAME_READY, {})}
+              onClick={() => sendAction('ready')}
               className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 text-base font-bold text-white shadow-lg shadow-indigo-950/50 transition hover:bg-indigo-500 disabled:opacity-50"
             >
               <CheckCircle2 className="h-5 w-5" />
@@ -526,7 +562,7 @@ export default function RoomPage({
           privateInfo={privateInfo}
           serverTimeOffsetMs={serverTimeOffsetMs}
           onSubmitClue={(text) =>
-            emitAction(CLIENT_EVENTS.CLUE_SUBMIT, text !== undefined ? { text } : {})
+            sendAction('clue', text !== undefined ? { text } : {})
           }
           error={actionError}
           busy={busy}
@@ -539,7 +575,7 @@ export default function RoomPage({
           playerId={playerId}
           privateInfo={privateInfo}
           serverTimeOffsetMs={serverTimeOffsetMs}
-          onStartVoting={() => emitAction(CLIENT_EVENTS.DISCUSSION_END, {})}
+          onStartVoting={() => sendAction('discussionEnd')}
           busy={busy}
         />
       )}
@@ -549,9 +585,7 @@ export default function RoomPage({
           room={room}
           playerId={playerId}
           serverTimeOffsetMs={serverTimeOffsetMs}
-          onCastVote={(suspectIds) =>
-            emitAction(CLIENT_EVENTS.VOTE_CAST, { suspectIds })
-          }
+          onCastVote={(suspectIds) => sendAction('vote', { suspectIds })}
           error={actionError}
           busy={busy}
         />
@@ -563,9 +597,7 @@ export default function RoomPage({
           playerId={playerId}
           privateInfo={privateInfo}
           serverTimeOffsetMs={serverTimeOffsetMs}
-          onSubmitGuess={(text) =>
-            emitAction(CLIENT_EVENTS.GUESS_SUBMIT, { text })
-          }
+          onSubmitGuess={(text) => sendAction('guess', { text })}
           error={actionError}
           busy={busy}
         />
@@ -576,7 +608,7 @@ export default function RoomPage({
           room={room}
           playerId={playerId}
           result={result}
-          onPlayAgain={() => emitAction(CLIENT_EVENTS.GAME_PLAY_AGAIN, {})}
+          onPlayAgain={() => sendAction('playAgain')}
           busy={busy}
         />
       )}
