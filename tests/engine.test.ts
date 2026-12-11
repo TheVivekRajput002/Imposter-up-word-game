@@ -25,19 +25,28 @@ import { areAllImpostersFound, tallyVotes } from '@/game/votes';
 import { getCategoryInfos, getWordPacks } from '@/game/words';
 
 describe('Word packs', () => {
-  it('has at least 6 categories with 50 words each and unique IDs', () => {
+  it('has at least 6 core categories with 50+ words each, 2000+ total words, and unique IDs', () => {
     const packs = getWordPacks();
     expect(packs.length).toBeGreaterThanOrEqual(6);
 
+    const coreIds = ['food', 'animals', 'places', 'everyday-objects', 'sports', 'jobs'];
+    for (const id of coreIds) {
+      const pack = packs.find((p) => p.id === id);
+      expect(pack).toBeDefined();
+      expect(pack!.words.length).toBeGreaterThanOrEqual(50);
+    }
+
     const seenIds = new Set<string>();
     for (const pack of packs) {
-      expect(pack.words.length).toBeGreaterThanOrEqual(50);
+      expect(pack.words.length).toBeGreaterThan(0);
       for (const entry of pack.words) {
         expect(seenIds.has(entry.id)).toBe(false);
         seenIds.add(entry.id);
         expect(entry.word.trim().length).toBeGreaterThan(0);
       }
     }
+
+    expect(seenIds.size).toBeGreaterThanOrEqual(2000);
 
     const infos = getCategoryInfos();
     expect(infos.length).toBe(packs.length);

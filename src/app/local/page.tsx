@@ -19,13 +19,7 @@ import {
   Users,
   VenetianMask,
 } from 'lucide-react';
-import foodPack from '@/data/words/food.json';
-import animalsPack from '@/data/words/animals.json';
-import placesPack from '@/data/words/places.json';
-import everydayObjectsPack from '@/data/words/everyday-objects.json';
-import sportsPack from '@/data/words/sports.json';
-import jobsPack from '@/data/words/jobs.json';
-import nsfwPack from '@/data/words/nsfw.json';
+import { NSFW_WORD_PACK, STANDARD_WORD_PACKS } from '@/data/wordBank';
 import { CircularTimer } from '@/components/CircularTimer';
 import { RevealCard } from '@/components/RevealCard';
 import {
@@ -34,19 +28,10 @@ import {
   type DiscussionSeconds,
   type PrivateRoundInfo,
   type WordEntry,
-  type WordPack,
 } from '@/shared/types';
 
-const STANDARD_PACKS: WordPack[] = [
-  foodPack as WordPack,
-  animalsPack as WordPack,
-  placesPack as WordPack,
-  everydayObjectsPack as WordPack,
-  sportsPack as WordPack,
-  jobsPack as WordPack,
-];
-
-const NSFW_PACK: WordPack = nsfwPack as WordPack;
+const STANDARD_PACKS = STANDARD_WORD_PACKS;
+const NSFW_PACK = NSFW_WORD_PACK;
 
 type LocalPhase = 'setup' | 'pass' | 'reveal' | 'discuss' | 'kick-reveal' | 'result';
 
