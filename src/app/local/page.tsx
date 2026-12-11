@@ -1,12 +1,14 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   Eye,
+  Flame,
+  GripVertical,
   Play,
   Plus,
   RotateCcw,
@@ -23,6 +25,7 @@ import placesPack from '@/data/words/places.json';
 import everydayObjectsPack from '@/data/words/everyday-objects.json';
 import sportsPack from '@/data/words/sports.json';
 import jobsPack from '@/data/words/jobs.json';
+import nsfwPack from '@/data/words/nsfw.json';
 import { CircularTimer } from '@/components/CircularTimer';
 import { RevealCard } from '@/components/RevealCard';
 import {
@@ -34,18 +37,16 @@ import {
   type WordPack,
 } from '@/shared/types';
 
-interface LocalWordPack extends WordPack {
-  id: string;
-}
-
-const LOCAL_PACKS: LocalWordPack[] = [
-  { id: 'food', ...(foodPack as WordPack) },
-  { id: 'animals', ...(animalsPack as WordPack) },
-  { id: 'places', ...(placesPack as WordPack) },
-  { id: 'everyday-objects', ...(everydayObjectsPack as WordPack) },
-  { id: 'sports', ...(sportsPack as WordPack) },
-  { id: 'jobs', ...(jobsPack as WordPack) },
+const STANDARD_PACKS: WordPack[] = [
+  foodPack as WordPack,
+  animalsPack as WordPack,
+  placesPack as WordPack,
+  everydayObjectsPack as WordPack,
+  sportsPack as WordPack,
+  jobsPack as WordPack,
 ];
+
+const NSFW_PACK: WordPack = nsfwPack as WordPack;
 
 type LocalPhase = 'setup' | 'pass' | 'reveal' | 'discuss' | 'kick-reveal' | 'result';
 
@@ -78,12 +79,17 @@ export default function PassAndPlayPage() {
   const [players, setPlayers] = useState<string[]>(['Player 1', 'Player 2', 'Player 3']);
   const [newName, setNewName] = useState('');
   const [imposterCount, setImposterCount] = useState(1);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [includeNsfw, setIncludeNsfw] = useState(false);
   const [imposterHint, setImposterHint] = useState(false);
   const [discussionSeconds, setDiscussionSeconds] =
     useState<DiscussionSeconds>(180);
   const [usedWordIds, setUsedWordIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  // Drag-and-drop state (works on both touch and mouse)
+  const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
+  const draggingIdxRef = useRef<number | null>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   const [round, setRound] = useState<LocalRound | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -129,13 +135,45 @@ export default function PassAndPlayPage() {
     }
   };
 
-  const toggleCategory = (id: string) => {
-    setSelectedCategories((prev) => {
-      if (prev.length === 0) return [id];
-      if (prev.includes(id)) return prev.filter((c) => c !== id);
-      const next = [...prev, id];
-      return next.length >= LOCAL_PACKS.length ? [] : next;
-    });
+  const handleDragStart = (idx: number, e: PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    draggingIdxRef.current = idx;
+    setDraggingIdx(idx);
+  };
+
+  const handleDragMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const currentDrag = draggingIdxRef.current;
+    if (currentDrag === null) return;
+
+    const pointerY = e.clientY;
+    for (let i = 0; i < players.length; i++) {
+      if (i === currentDrag) continue;
+      const el = itemRefs.current[i];
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+
+      if (
+        (i < currentDrag && pointerY < midY) ||
+        (i > currentDrag && pointerY > midY)
+      ) {
+        setPlayers((prev) => {
+          const updated = [...prev];
+          const [moved] = updated.splice(currentDrag, 1);
+          updated.splice(i, 0, moved);
+          return updated;
+        });
+        draggingIdxRef.current = i;
+        setDraggingIdx(i);
+        break;
+      }
+    }
+  };
+
+  const handleDragEnd = () => {
+    draggingIdxRef.current = null;
+    setDraggingIdx(null);
   };
 
   const startLocalRound = () => {
@@ -145,10 +183,9 @@ export default function PassAndPlayPage() {
     }
     setError(null);
 
-    const activePacks =
-      selectedCategories.length > 0
-        ? LOCAL_PACKS.filter((p) => selectedCategories.includes(p.id))
-        : LOCAL_PACKS;
+    const activePacks = includeNsfw
+      ? [...STANDARD_PACKS, NSFW_PACK]
+      : STANDARD_PACKS;
 
     const allWords: { word: WordEntry; category: string }[] = [];
     for (const pack of activePacks) {
@@ -284,18 +321,20 @@ export default function PassAndPlayPage() {
           <div className="space-y-1 text-center">
             <h1 className="text-2xl font-black text-white">One-Phone Setup</h1>
             <p className="text-sm text-slate-400">
-              Add everyone&apos;s names, then pass the phone around to reveal
-              secret roles.
+              Add players and drag them to match your seating order.
             </p>
           </div>
 
-          {/* Players */}
+          {/* Draggable Players List */}
           <section className="space-y-3 rounded-2xl border border-slate-800 bg-[#131a2a] p-4">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
                 <Users className="h-4 w-4 text-emerald-400" />
                 Players ({players.length}/{MAX_PLAYERS})
               </h2>
+              <span className="text-[11px] text-slate-500">
+                Drag to reorder seats
+              </span>
             </div>
 
             <form onSubmit={handleAddPlayer} className="flex gap-2">
@@ -317,22 +356,51 @@ export default function PassAndPlayPage() {
             </form>
 
             <ul className="space-y-2">
-              {players.map((p, idx) => (
-                <li
-                  key={`${p}-${idx}`}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-1.5 text-sm"
-                >
-                  <span className="font-semibold text-slate-100">{p}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemovePlayer(idx)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-400"
-                    aria-label={`Remove ${p}`}
+              {players.map((p, idx) => {
+                const isDragging = draggingIdx === idx;
+                return (
+                  <li
+                    key={p}
+                    ref={(el) => {
+                      itemRefs.current[idx] = el;
+                    }}
+                    className={`flex min-h-[48px] items-center justify-between rounded-xl border px-2 py-1.5 text-sm transition-all ${
+                      isDragging
+                        ? 'scale-[1.02] border-indigo-500 bg-indigo-500/20 shadow-lg shadow-indigo-950/50'
+                        : 'border-slate-800 bg-slate-900/60'
+                    }`}
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <button
+                        type="button"
+                        onPointerDown={(e) => handleDragStart(idx, e)}
+                        onPointerMove={handleDragMove}
+                        onPointerUp={handleDragEnd}
+                        onPointerCancel={handleDragEnd}
+                        className="flex h-9 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-slate-200 active:cursor-grabbing"
+                        aria-label={`Drag to reorder ${p}`}
+                      >
+                        <GripVertical className="h-4 w-4" />
+                      </button>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 font-mono text-xs font-bold text-slate-400">
+                        {idx + 1}
+                      </span>
+                      <span className="truncate font-semibold text-slate-100">
+                        {p}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePlayer(idx)}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-400"
+                      aria-label={`Remove ${p}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 
@@ -362,39 +430,6 @@ export default function PassAndPlayPage() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <span className="text-sm font-semibold text-slate-100">
-                Categories
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategories([])}
-                  className={`min-h-[40px] rounded-xl px-3 text-xs font-semibold ${
-                    selectedCategories.length === 0
-                      ? 'bg-indigo-600 text-white'
-                      : 'border border-slate-700 bg-slate-900 text-slate-300'
-                  }`}
-                >
-                  All
-                </button>
-                {LOCAL_PACKS.map((pack) => (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    onClick={() => toggleCategory(pack.id)}
-                    className={`min-h-[40px] rounded-xl px-3 text-xs font-semibold ${
-                      selectedCategories.includes(pack.id)
-                        ? 'bg-indigo-600 text-white'
-                        : 'border border-slate-700 bg-slate-900 text-slate-300'
-                    }`}
-                  >
-                    {pack.category}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-100">
                 Discussion timer
@@ -417,6 +452,42 @@ export default function PassAndPlayPage() {
               </div>
             </div>
 
+            {/* NSFW Toggle */}
+            <button
+              type="button"
+              onClick={() => setIncludeNsfw((v) => !v)}
+              className={`flex min-h-[52px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-left transition ${
+                includeNsfw
+                  ? 'border-rose-500/50 bg-rose-500/10'
+                  : 'border-slate-800 bg-slate-900/70'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Flame
+                  className={`h-4 w-4 shrink-0 ${
+                    includeNsfw ? 'text-rose-400' : 'text-slate-500'
+                  }`}
+                />
+                <div>
+                  <p className="text-sm font-semibold text-slate-100">
+                    NSFW Words (18+)
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Mix spicy adult words into the word pool
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                  includeNsfw
+                    ? 'bg-rose-500/25 text-rose-300'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {includeNsfw ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setImposterHint((v) => !v)}
@@ -427,7 +498,7 @@ export default function PassAndPlayPage() {
                   Imposter hint
                 </p>
                 <p className="text-xs text-slate-400">
-                  Show category name to imposters
+                  Show topic hint to imposters
                 </p>
               </div>
               <span
@@ -675,7 +746,11 @@ export default function PassAndPlayPage() {
                         {kickedName} was the Imposter!
                       </h2>
                       <p className="text-sm text-slate-300">
-                        You caught {round.imposterIndices.length === 1 ? 'the imposter' : 'all the imposters'}!
+                        You caught{' '}
+                        {round.imposterIndices.length === 1
+                          ? 'the imposter'
+                          : 'all the imposters'}
+                        !
                       </p>
                     </div>
                     <div className="border-t border-slate-800 pt-4">
@@ -769,7 +844,6 @@ export default function PassAndPlayPage() {
               );
             }
 
-            // Game continues! Either 1 of multiple imposters was caught, or an innocent was kicked
             return (
               <>
                 <div
