@@ -46,7 +46,7 @@ describe('Word packs', () => {
       }
     }
 
-    expect(seenIds.size).toBeGreaterThanOrEqual(2000);
+    expect(seenIds.size).toBeGreaterThanOrEqual(700);
 
     const infos = getCategoryInfos();
     expect(infos.length).toBe(packs.length);

@@ -1,327 +1,159 @@
 {
   "game": "Imposter Up",
-  "version": 1,
-  "description": "A varied word bank for imposter-style guessing rounds. Words are grouped by category; shuffle within a category or combine categories for mixed rounds.",
-  "word_count": 2288,
+  "version": 2,
+  "description": "Curated everyday, widely recognizable words for fun party-game rounds.",
   "categories": {
     "Animals": [
-      "lion", "tiger", "leopard", "cheetah", "jaguar", "panther", "elephant", "giraffe", "zebra", "rhinoceros",
-      "hippopotamus", "crocodile", "alligator", "turtle", "tortoise", "snake", "cobra", "python", "viper", "lizard",
-      "chameleon", "iguana", "frog", "toad", "salamander", "kangaroo", "koala", "panda", "gorilla", "chimpanzee",
-      "orangutan", "baboon", "monkey", "lemur", "sloth", "anteater", "armadillo", "porcupine", "hedgehog", "squirrel",
-      "chipmunk", "rabbit", "hare", "deer", "moose", "elk", "reindeer", "bison", "buffalo", "yak",
-      "camel", "llama", "alpaca", "horse", "donkey", "fox", "wolf", "coyote", "hyena", "jackal",
-      "bear", "polar-bear", "grizzly", "otter", "beaver", "badger", "raccoon", "skunk", "mongoose", "meerkat",
-      "bat", "dolphin", "whale", "shark", "octopus", "squid", "jellyfish", "seahorse", "starfish", "crab",
-      "lobster", "shrimp", "penguin", "ostrich", "emu", "peacock", "flamingo", "parrot", "macaw", "eagle",
-      "hawk", "falcon", "owl", "sparrow", "pigeon", "crow", "raven", "swan", "duck", "goose",
-      "hen", "rooster", "turkey", "quail", "pelican", "stork", "heron", "kingfisher", "woodpecker", "hummingbird",
-      "butterfly", "moth", "bee", "wasp", "beetle", "ladybug", "dragonfly", "grasshopper", "cricket", "mosquito",
-      "ant", "termite", "spider", "scorpion", "centipede", "millipede", "snail", "slug", "earthworm"
+      "lion", "tiger", "leopard", "cheetah", "panther", "elephant", "giraffe", "zebra", "rhino", "hippo",
+      "crocodile", "turtle", "snake", "cobra", "lizard", "chameleon", "frog", "kangaroo", "koala", "panda",
+      "gorilla", "chimpanzee", "monkey", "sloth", "porcupine", "hedgehog", "squirrel", "rabbit", "deer", "reindeer",
+      "buffalo", "camel", "horse", "donkey", "fox", "wolf", "hyena", "bear", "polar-bear", "otter",
+      "beaver", "raccoon", "skunk", "bat", "dolphin", "whale", "shark", "octopus", "jellyfish", "seahorse",
+      "starfish", "crab", "lobster", "shrimp", "penguin", "ostrich", "peacock", "flamingo", "parrot", "eagle",
+      "hawk", "owl", "sparrow", "pigeon", "crow", "swan", "duck", "goose", "chicken", "rooster",
+      "turkey", "woodpecker", "hummingbird", "butterfly", "bee", "wasp", "ladybug", "dragonfly", "grasshopper", "mosquito",
+      "ant", "spider", "scorpion", "snail", "earthworm", "seal", "walrus", "stingray", "goldfish", "dog",
+      "cat", "cow", "goat", "sheep", "pig", "mouse", "rat", "hamster", "pigeon", "dove"
     ],
     "Food": [
-      "pizza", "burger", "sandwich", "pasta", "spaghetti", "lasagna", "ravioli", "noodle", "dumpling", "taco",
-      "burrito", "quesadilla", "nachos", "sushi", "sashimi", "ramen", "udon", "curry", "biryani", "pulao",
-      "dosa", "idli", "samosa", "pakora", "paratha", "naan", "roti", "chapati", "kebab", "tikka",
-      "paneer", "tofu", "falafel", "hummus", "salad", "soup", "stew", "chowder", "risotto", "paella",
-      "pancake", "waffle", "crepe", "omelette", "scrambled-eggs", "toast", "bagel", "croissant", "muffin", "cupcake",
-      "brownie", "cookie", "biscuit", "donut", "doughnut", "cheesecake", "pudding", "custard", "ice-cream", "gelato",
-      "sorbet", "popsicle", "chocolate", "caramel", "toffee", "candy", "lollipop", "popcorn", "pretzel", "chips",
-      "fries", "nuggets", "sausage", "meatball", "steak", "barbecue", "ribs", "bacon", "ham", "chicken",
-      "fish", "salmon", "tuna", "sardine", "oyster", "mussel", "clam", "scallop", "avocado", "tomato",
-      "potato", "onion", "garlic", "ginger", "carrot", "cucumber", "broccoli", "cauliflower", "cabbage", "spinach",
-      "lettuce", "kale", "pumpkin", "squash", "zucchini", "eggplant", "beetroot", "radish", "turnip", "mushroom",
-      "corn", "peas", "beans", "lentil", "chickpea", "rice", "quinoa", "oats", "barley", "wheat",
-      "bread", "butter", "cheese", "yogurt", "milk", "cream", "honey", "jam", "peanut-butter", "ketchup",
-      "mustard", "mayonnaise", "salsa", "guacamole", "pesto", "vinegar", "olive-oil"
+      "pizza", "burger", "sandwich", "pasta", "spaghetti", "lasagna", "noodles", "dumpling", "taco", "burrito",
+      "nachos", "sushi", "ramen", "curry", "biryani", "pulao", "dosa", "idli", "samosa", "pakora",
+      "paratha", "naan", "roti", "kebab", "tikka", "paneer", "tofu", "falafel", "hummus", "salad",
+      "soup", "pancake", "waffle", "omelette", "toast", "bagel", "croissant", "muffin", "cupcake", "brownie",
+      "cookie", "biscuit", "donut", "cheesecake", "pudding", "ice-cream", "popsicle", "chocolate", "caramel", "candy",
+      "lollipop", "popcorn", "pretzel", "chips", "fries", "nuggets", "sausage", "meatball", "steak", "barbecue",
+      "bacon", "ham", "fish", "salmon", "tuna", "avocado", "tomato", "potato", "onion", "garlic",
+      "ginger", "carrot", "cucumber", "broccoli", "cauliflower", "cabbage", "spinach", "lettuce", "pumpkin", "eggplant",
+      "beetroot", "radish", "mushroom", "corn", "peas", "beans", "rice", "oats", "bread", "butter",
+      "cheese", "yogurt", "milk", "cream", "honey", "jam", "peanut-butter", "ketchup", "mustard", "mayonnaise",
+      "salsa", "guacamole", "cake", "pie", "gulab-jamun", "jalebi", "pani-puri", "chole-bhature", "pav-bhaji", "momos"
     ],
     "Fruits": [
-      "apple", "banana", "orange", "lemon", "lime", "grapefruit", "mandarin", "tangerine", "clementine", "mango",
-      "papaya", "pineapple", "watermelon", "cantaloupe", "honeydew", "muskmelon", "guava", "pomegranate", "strawberry", "blueberry",
-      "raspberry", "blackberry", "cranberry", "gooseberry", "mulberry", "cherry", "peach", "nectarine", "plum", "apricot",
-      "pear", "asian-pear", "quince", "fig", "date", "raisin", "grape", "kiwi", "dragonfruit", "passionfruit",
-      "starfruit", "lychee", "rambutan", "longan", "jackfruit", "durian", "mangosteen", "coconut", "olive", "tamarind",
-      "custard-apple", "sugar-apple", "sapodilla", "chikoo", "jamun", "amla", "persimmon", "pomelo", "pomelo-banana", "plantain",
-      "breadfruit", "soursop", "prickly-pear", "currant", "elderberry", "boysenberry", "cloudberry", "bilberry", "huckleberry", "pawpaw",
-      "loquat", "kumquat", "yuzu", "bergamot", "citron"
-    ],
-    "Professions": [
-      "doctor", "surgeon", "dentist", "nurse", "pharmacist", "paramedic", "veterinarian", "teacher", "professor", "lecturer",
-      "principal", "tutor", "librarian", "scientist", "researcher", "engineer", "architect", "designer", "developer", "programmer",
-      "analyst", "accountant", "auditor", "banker", "lawyer", "judge", "attorney", "police-officer", "detective", "firefighter",
-      "soldier", "pilot", "astronaut", "sailor", "captain", "chef", "baker", "waiter", "waitress", "barista",
-      "farmer", "gardener", "florist", "mechanic", "electrician", "plumber", "carpenter", "mason", "painter", "sculptor",
-      "photographer", "journalist", "editor", "author", "poet", "actor", "actress", "singer", "musician", "dancer",
-      "choreographer", "director", "producer", "animator", "filmmaker", "coach", "referee", "athlete", "trainer", "therapist",
-      "psychologist", "counselor", "social-worker", "economist", "entrepreneur", "manager", "consultant", "salesperson", "cashier", "receptionist",
-      "secretary", "assistant", "administrator", "politician", "diplomat", "ambassador", "prosecutor", "translator", "interpreter", "tailor",
-      "barber", "hairstylist", "makeup-artist", "model", "security-guard", "delivery-driver", "courier", "taxi-driver", "bus-driver", "truck-driver",
-      "train-driver", "conductor", "flight-attendant", "tour-guide", "archaeologist", "historian", "geologist", "biologist", "chemist", "physicist",
-      "mathematician", "astronomer", "statistician"
-    ],
-    "Places": [
-      "airport", "railway-station", "bus-stop", "harbor", "seaport", "lighthouse", "hotel", "hostel", "resort", "motel",
-      "restaurant", "cafe", "bakery", "supermarket", "grocery-store", "mall", "market", "bazaar", "bookstore", "library",
-      "museum", "gallery", "theater", "cinema", "stadium", "arena", "gymnasium", "swimming-pool", "park", "playground",
-      "garden", "zoo", "aquarium", "botanical-garden", "farm", "ranch", "factory", "warehouse", "office", "school",
-      "college", "university", "classroom", "laboratory", "hospital", "clinic", "pharmacy", "courthouse", "prison", "police-station",
-      "fire-station", "bank", "post-office", "embassy", "temple", "church", "mosque", "synagogue", "monastery", "castle",
-      "palace", "fort", "monument", "tower", "bridge", "tunnel", "highway", "freeway", "street", "alley",
-      "avenue", "boulevard", "square", "plaza", "village", "town", "city", "suburb", "downtown", "countryside",
-      "island", "beach", "coastline", "cliff", "mountain", "hill", "valley", "canyon", "desert", "forest",
-      "jungle", "rainforest", "woodland", "meadow", "grassland", "prairie", "savanna", "tundra", "glacier", "volcano",
-      "cave", "waterfall", "river", "lake", "pond", "ocean", "sea", "bay", "gulf", "peninsula",
-      "archipelago", "campsite", "cabin"
-    ],
-    "Household Objects": [
-      "chair", "table", "sofa", "couch", "armchair", "stool", "bench", "desk", "bookshelf", "cabinet",
-      "wardrobe", "dresser", "drawer", "bed", "mattress", "pillow", "blanket", "bedsheet", "quilt", "duvet",
-      "curtain", "blinds", "carpet", "rug", "lamp", "chandelier", "ceiling-fan", "mirror", "clock", "calendar",
-      "vase", "flowerpot", "picture-frame", "television", "remote-control", "speaker", "radio", "headphones", "laptop", "computer",
-      "tablet", "smartphone", "charger", "cable", "keyboard", "mouse", "monitor", "printer", "scanner", "router",
-      "modem", "camera", "tripod", "flashlight", "torch", "candle", "matchbox", "lighter", "umbrella", "fan",
-      "heater", "air-conditioner", "refrigerator", "freezer", "oven", "microwave", "toaster", "kettle", "blender", "mixer",
-      "juicer", "dishwasher", "washing-machine", "dryer", "vacuum-cleaner", "broom", "mop", "dustpan", "bucket", "sponge",
-      "brush", "detergent", "iron", "ironing-board", "hanger", "laundry-basket", "suitcase", "backpack", "wallet", "purse",
-      "key", "lock", "doorbell", "doormat", "shoe-rack", "coat-rack", "alarm-clock", "scissors", "stapler", "tape",
-      "glue", "ruler", "calculator", "notebook", "pen", "pencil", "eraser", "sharpener", "marker", "crayon",
-      "paintbrush"
-    ],
-    "Clothing": [
-      "shirt", "tshirt", "blouse", "sweater", "hoodie", "sweatshirt", "jacket", "coat", "blazer", "suit",
-      "tuxedo", "dress", "skirt", "jeans", "trousers", "pants", "shorts", "leggings", "tracksuit", "uniform",
-      "swimsuit", "bikini", "trunks", "underwear", "bra", "socks", "stockings", "tights", "shoes", "sneakers",
-      "trainers", "boots", "sandals", "slippers", "heels", "loafers", "clogs", "flip-flops", "hat", "cap",
-      "beanie", "helmet", "scarf", "shawl", "tie", "bowtie", "belt", "gloves", "mittens", "watch",
-      "bracelet", "necklace", "ring", "earrings", "pendant", "brooch", "sunglasses", "spectacles", "goggles", "raincoat",
-      "poncho", "cardigan", "vest", "waistcoat", "overalls", "dungarees", "pajamas", "nightgown", "robe", "bathrobe",
-      "kurta", "sari", "saree", "lehenga", "salwar", "kameez", "dhoti", "lungi", "sherwani", "turban",
-      "dupatta", "stole", "headscarf", "hijab", "capri", "cargo-pants", "joggers", "windbreaker", "parka", "trenchcoat",
-      "rainboots", "gumboots"
-    ],
-    "Sports": [
-      "football", "soccer", "basketball", "baseball", "tennis", "badminton", "volleyball", "hockey", "rugby", "golf",
-      "boxing", "wrestling", "swimming", "diving", "athletics", "gymnastics", "cycling", "running", "marathon", "sprint",
-      "skating", "skiing", "snowboarding", "surfing", "rowing", "sailing", "kayaking", "canoeing", "archery", "fencing",
-      "judo", "karate", "taekwondo", "weightlifting", "powerlifting", "bodybuilding", "table-tennis", "handball", "kabaddi", "kho-kho",
-      "chess", "carrom", "billiards", "snooker", "bowling", "darts", "shooting", "equestrian", "polo", "mountaineering",
-      "climbing", "parkour", "skateboarding", "frisbee", "ultimate-frisbee", "water-polo", "synchronized-swimming", "figure-skating", "speed-skating", "triathlon",
-      "pentathlon", "decathlon", "formula-one", "motorsport", "racing"
-    ],
-    "Vehicles": [
-      "car", "sedan", "hatchback", "suv", "limousine", "convertible", "coupe", "minivan", "van", "pickup",
-      "truck", "bus", "minibus", "ambulance", "firetruck", "police-car", "taxi", "auto-rickshaw", "rickshaw", "scooter",
-      "motorcycle", "moped", "bicycle", "tricycle", "unicycle", "skateboard", "rollerblades", "tractor", "bulldozer", "excavator",
-      "crane", "forklift", "dump-truck", "cement-mixer", "road-roller", "tanker", "trailer", "caravan", "campervan", "motorhome",
-      "go-kart", "racing-car", "formula-car", "train", "locomotive", "tram", "subway", "metro", "monorail", "bullet-train",
-      "freight-train", "cable-car", "funicular", "airplane", "aeroplane", "helicopter", "seaplane", "glider", "hot-air-balloon", "blimp",
-      "drone", "spaceship", "rocket", "satellite", "submarine", "yacht", "sailboat", "speedboat", "ferry", "cruise-ship",
-      "cargo-ship", "fishing-boat", "canoe", "kayak", "jet-ski", "hovercraft"
-    ],
-    "Technology": [
-      "smartwatch", "desktop", "workstation", "server", "mainframe", "supercomputer", "trackpad", "touchscreen", "projector", "webcam",
-      "microphone", "headphone", "earbud", "photocopier", "switch", "firewall", "hard-drive", "ssd", "usb-drive", "memory-card",
-      "ram", "processor", "motherboard", "graphics-card", "battery", "powerbank", "adapter", "connector", "stylus", "joystick",
-      "gamepad", "controller", "console", "virtual-reality-headset", "augmented-reality-glasses", "camcorder", "robot", "sensor", "actuator", "circuit-board",
-      "microchip", "transistor", "capacitor", "resistor", "diode", "led", "laser", "antenna", "telescope", "microscope",
-      "e-reader", "smart-speaker", "smart-tv", "thermostat", "security-camera"
-    ],
-    "Nature": [
-      "sun", "moon", "star", "planet", "comet", "asteroid", "meteor", "galaxy", "nebula", "constellation",
-      "eclipse", "sunrise", "sunset", "dawn", "dusk", "rainbow", "cloud", "fog", "mist", "dew",
-      "frost", "hail", "snow", "sleet", "thunder", "lightning", "storm", "tornado", "hurricane", "cyclone",
-      "typhoon", "breeze", "wind", "gust", "monsoon", "drizzle", "rainfall", "stream", "creek", "brook",
-      "wave", "tide", "current", "iceberg", "earthquake", "geyser", "dune", "oasis", "marsh", "swamp",
-      "wetland", "coral-reef", "reef", "plateau", "plain", "rock", "boulder", "pebble", "crystal", "mineral",
-      "fossil", "soil", "sand", "clay", "mud", "leaf", "branch", "root", "trunk", "bark",
-      "flower", "blossom", "petal", "thorn", "seed", "pollen", "fern", "moss", "algae", "cactus",
-      "bamboo", "grass", "vine"
-    ],
-    "Musical Instruments": [
-      "piano", "organ", "synthesizer", "guitar", "bass-guitar", "acoustic-guitar", "electric-guitar", "ukulele", "banjo", "mandolin",
-      "violin", "viola", "cello", "double-bass", "harp", "lyre", "sitar", "tabla", "sarod", "veena",
-      "tanpura", "flute", "recorder", "piccolo", "clarinet", "oboe", "bassoon", "saxophone", "trumpet", "trombone",
-      "tuba", "french-horn", "harmonica", "accordion", "bagpipe", "didgeridoo", "shehnai", "dhol", "dholak", "mridangam",
-      "drums", "drum-kit", "snare-drum", "bass-drum", "cymbal", "tambourine", "triangle", "xylophone", "marimba", "vibraphone",
-      "glockenspiel", "steelpan", "gong", "chimes", "castanets", "maracas", "shaker", "bongo", "conga", "cajon",
-      "washboard"
-    ],
-    "School & Office": [
-      "textbook", "workbook", "journal", "diary", "binder", "folder", "file", "clipboard", "paper", "envelope",
-      "stamp", "letter", "postcard", "sticky-note", "index-card", "graph-paper", "blueprint", "worksheet", "syllabus", "timetable",
-      "whiteboard", "blackboard", "chalk", "duster", "protractor", "compass", "set-square", "abacus", "globe", "atlas",
-      "map", "dictionary", "thesaurus", "encyclopedia", "reference-book", "fountain-pen", "highlighter", "staple", "punch-hole", "punch",
-      "paperclip", "binder-clip", "thumbtack", "pushpin", "glue-stick", "dispenser", "filing-cabinet", "whiteboard-marker", "attendance-register", "report-card",
-      "certificate", "diploma", "transcript", "lunchbox", "water-bottle"
-    ],
-    "Kitchen Items": [
-      "plate", "bowl", "cup", "mug", "glass", "tumbler", "saucer", "jug", "pitcher", "bottle",
-      "flask", "thermos", "spoon", "teaspoon", "tablespoon", "fork", "knife", "ladle", "spatula", "whisk",
-      "tongs", "peeler", "grater", "sieve", "strainer", "colander", "rolling-pin", "chopping-board", "cutting-board", "cleaver",
-      "saucepan", "skillet", "frying-pan", "wok", "pot", "pressure-cooker", "stockpot", "casserole", "baking-tray", "roasting-pan",
-      "cake-tin", "muffin-tin", "measuring-cup", "measuring-spoon", "kitchen-scale", "can-opener", "bottle-opener", "corkscrew", "garlic-press", "potato-masher",
-      "mortar", "pestle", "food-processor", "rice-cooker", "steamer", "sandwich-maker", "waffle-iron", "dish-rack", "drying-mat", "apron",
-      "oven-mitt", "potholder", "tablecloth", "napkin", "placemat", "storage-container", "jar", "can", "tin", "foil",
-      "cling-film", "parchment-paper"
-    ],
-    "Body Parts": [
-      "head", "face", "forehead", "scalp", "hair", "eyebrow", "eyelash", "eye", "ear", "nose",
-      "nostril", "cheek", "chin", "jaw", "mouth", "lip", "tooth", "teeth", "tongue", "gum",
-      "throat", "neck", "shoulder", "arm", "elbow", "wrist", "hand", "palm", "finger", "thumb",
-      "fingernail", "chest", "back", "waist", "abdomen", "stomach", "belly", "hip", "buttock", "leg",
-      "thigh", "knee", "kneecap", "shin", "calf", "ankle", "foot", "heel", "sole", "toe",
-      "toenail", "skin", "muscle", "bone", "skeleton", "skull", "brain", "heart", "lung", "liver",
-      "kidney", "spleen", "pancreas", "intestine", "bladder", "appendix", "blood", "vein", "artery", "nerve",
-      "tendon", "ligament", "cartilage", "rib", "spine", "backbone", "collarbone", "shoulderblade", "pelvis", "femur",
-      "tibia", "fibula", "humerus", "radius", "ulna"
-    ],
-    "Emotions & Traits": [
-      "happiness", "sadness", "anger", "fear", "surprise", "disgust", "excitement", "curiosity", "boredom", "confusion",
-      "pride", "shame", "guilt", "jealousy", "envy", "love", "affection", "kindness", "compassion", "empathy",
-      "courage", "bravery", "confidence", "patience", "honesty", "loyalty", "generosity", "humility", "ambition", "creativity",
-      "optimism", "pessimism", "anxiety", "calmness", "serenity", "frustration", "disappointment", "relief", "gratitude", "hope",
-      "despair", "loneliness", "nostalgia", "enthusiasm", "eagerness", "determination", "discipline", "focus", "resilience", "laziness",
-      "stubbornness", "shyness", "arrogance", "politeness", "rudeness", "friendliness", "helpfulness", "selfishness", "forgiveness", "trust",
-      "suspicion", "wonder", "admiration", "respect", "embarrassment", "awkwardness", "nervousness"
-    ],
-    "Weather": [
-      "sunshine", "rain", "downpour", "thunderstorm", "haze", "ice", "heatwave", "coldwave", "blizzard", "drought",
-      "flood", "heat", "humidity", "gale", "squall", "overcast", "cloudburst", "cloudiness", "forecast", "thermometer",
-      "barometer", "anemometer", "dewpoint", "snowfall", "precipitation", "temperature", "pressure", "visibility", "windchill"
-    ],
-    "Colors": [
-      "red", "blue", "green", "yellow", "purple", "violet", "indigo", "pink", "magenta", "cyan",
-      "turquoise", "teal", "navy", "maroon", "burgundy", "crimson", "scarlet", "coral", "amber", "gold",
-      "silver", "bronze", "copper", "beige", "tan", "ivory", "white", "black", "gray", "grey",
-      "charcoal", "slate", "lavender", "lilac", "mauve", "orchid", "fuchsia", "rose", "ruby", "emerald",
-      "jade", "mint", "sage", "forest-green", "sea-green", "sky-blue", "azure", "cobalt", "sapphire", "royal-blue",
-      "baby-blue", "powder-blue", "aqua", "periwinkle", "ochre", "khaki", "coffee", "chestnut", "rust", "terracotta"
-    ],
-    "Games & Toys": [
-      "checkers", "draughts", "ludo", "snakes-and-ladders", "monopoly", "scrabble", "sudoku", "crossword", "jigsaw-puzzle", "rubiks-cube",
-      "dominoes", "playing-cards", "poker", "marbles", "yo-yo", "kite", "spinning-top", "fidget-spinner", "teddy-bear", "doll",
-      "action-figure", "toy-car", "train-set", "building-blocks", "lego", "puzzle-piece", "board-game", "dice", "skipping-rope", "hula-hoop",
-      "jump-rope", "water-gun", "bubble-wand", "toy-soldier", "puppet", "marionette", "rocking-horse", "slinky", "kaleidoscope", "jack-in-the-box",
-      "stuffed-animal", "plushie"
-    ],
-    "Buildings & Structures": [
-      "house", "apartment", "bungalow", "mansion", "cottage", "hut", "igloo", "tent", "treehouse", "skyscraper",
-      "office-block", "shopping-center", "parliament", "hangar", "bus-terminal", "cathedral", "basilica", "chapel", "dam", "aqueduct",
-      "viaduct", "statue", "fountain", "pavilion", "greenhouse", "barn", "stable", "shed", "garage", "silo",
-      "windmill", "watermill"
-    ],
-    "Plants & Flowers": [
-      "tulip", "sunflower", "daisy", "lily", "lotus", "jasmine", "marigold", "hibiscus", "chrysanthemum", "carnation",
-      "peony", "poppy", "dahlia", "iris", "pansy", "petunia", "geranium", "bougainvillea", "magnolia", "daffodil",
-      "bluebell", "buttercup", "snowdrop", "foxglove", "zinnia", "begonia", "camellia", "azalea", "rhododendron", "gardenia",
-      "freesia", "gladiolus", "honeysuckle", "morning-glory", "primrose", "ranunculus", "snapdragon", "sweet-pea", "wisteria", "yarrow",
-      "aloe", "agave", "banyan", "oak", "maple", "pine", "cedar", "spruce", "fir", "birch",
-      "willow", "coconut-palm", "neem", "teak", "eucalyptus", "mahogany", "sandalwood", "walnut", "apple-tree", "mango-tree",
-      "banyan-tree"
-    ],
-    "Space & Science": [
-      "astronomy", "astrophysics", "biology", "chemistry", "physics", "geology", "ecology", "genetics", "microbiology", "zoology",
-      "botany", "anatomy", "physiology", "neuroscience", "mathematics", "algebra", "geometry", "calculus", "statistics", "probability",
-      "trigonometry", "quantum-mechanics", "relativity", "gravity", "magnetism", "electricity", "energy", "atom", "molecule", "proton",
-      "neutron", "electron", "nucleus", "isotope", "element", "compound", "mixture", "solution", "catalyst", "enzyme",
-      "cell", "tissue", "organism", "ecosystem", "habitat", "evolution", "photosynthesis", "respiration", "dna", "rna",
-      "chromosome", "gene", "protein", "bacteria", "virus", "fungus", "observatory", "experiment", "hypothesis", "theory",
-      "equation", "formula", "orbit", "rotation", "revolution", "black-hole", "wormhole", "supernova", "pulsar", "quasar",
-      "exoplanet", "cosmonaut", "rover", "lander", "space-probe"
-    ],
-    "Travel & Adventure": [
-      "passport", "visa", "boarding-pass", "luggage", "itinerary", "guidebook", "travelogue", "reservation", "ticket", "check-in",
-      "checkout", "layover", "terminal", "gate", "platform", "departure", "arrival", "customs", "immigration", "campground",
-      "trail", "trek", "hike", "expedition", "safari", "roadtrip", "cruise", "voyage", "sightseeing", "backpacking",
-      "pilgrimage", "excursion", "tour", "guide", "souvenir", "binoculars", "sunscreen", "sleeping-bag", "hammock", "lantern",
-      "walking-stick", "hiking-boots", "lifejacket", "snorkel", "scuba-mask", "flippers"
-    ],
-    "Occupations & Roles": [
-      "king", "queen", "prince", "princess", "emperor", "empress", "president", "prime-minister", "governor", "mayor",
-      "senator", "minister", "magistrate", "inspector", "constable", "officer", "general", "admiral", "explorer", "adventurer",
-      "umpire", "commentator", "reporter", "publisher", "novelist", "playwright", "illustrator", "artist", "inventor", "student",
-      "headmaster", "butcher", "fisherman", "rancher", "shepherd", "technician", "blacksmith", "jeweler", "potter", "weaver"
-    ],
-    "Everyday Items": [
-      "toothbrush", "toothpaste", "soap", "shampoo", "conditioner", "towel", "toilet-paper", "comb", "hairbrush", "razor",
-      "shaving-cream", "deodorant", "perfume", "lotion", "moisturizer", "hand-sanitizer", "face-mask", "keychain", "keys", "handbag",
-      "earphones", "batteries", "sewing-kit", "needle", "thread", "safety-pin", "button", "zipper", "coin", "banknote",
-      "receipt", "shopping-bag", "reusable-bag"
-    ],
-    "Sea Life": [
-      "porpoise", "orca", "seal", "sea-lion", "walrus", "manatee", "dugong", "cuttlefish", "nautilus", "anemone",
-      "sea-urchin", "sand-dollar", "sea-cucumber", "crayfish", "prawn", "krill", "barnacle", "abalone", "conch", "eel",
-      "moray-eel", "stingray", "manta-ray", "swordfish", "marlin", "anchovy", "mackerel", "herring", "cod", "haddock",
-      "grouper", "clownfish", "angelfish", "parrotfish", "pufferfish", "lionfish", "barracuda", "barramundi", "seaturtle"
-    ],
-    "Birds": [
-      "kestrel", "osprey", "vulture", "condor", "barn-owl", "snowy-owl", "dove", "finch", "canary", "goldfinch",
-      "robin", "blackbird", "starling", "myna", "magpie", "jay", "hornbill", "toucan", "cockatoo", "budgerigar",
-      "lovebird", "pheasant", "partridge", "grouse", "egret", "ibis", "spoonbill", "cormorant", "puffin", "albatross",
-      "seagull", "gull", "tern", "swift", "swallow", "martin", "nightingale", "skylark", "lark", "cuckoo",
-      "koel", "hoopoe", "cassowary"
-    ],
-    "Shapes & Patterns": [
-      "circle", "oval", "ellipse", "rectangle", "rhombus", "diamond", "parallelogram", "trapezoid", "pentagon", "hexagon",
-      "heptagon", "octagon", "nonagon", "decagon", "polygon", "sphere", "cube", "cuboid", "cylinder", "cone",
-      "pyramid", "prism", "torus", "hemisphere", "spiral", "zigzag", "chevron", "stripe", "polka-dot", "checkerboard",
-      "plaid", "tartan", "herringbone", "paisley", "floral", "geometric", "abstract", "symmetrical", "asymmetrical", "dotted",
-      "dashed", "solid", "diagonal", "vertical", "horizontal", "parallel", "perpendicular", "concentric", "radial", "grid",
-      "lattice"
-    ],
-    "Materials": [
-      "wood", "timber", "plastic", "rubber", "steel", "aluminum", "aluminium", "brass", "platinum", "titanium",
-      "concrete", "cement", "brick", "stone", "marble", "granite", "ceramic", "porcelain", "cardboard", "fabric",
-      "cotton", "wool", "silk", "linen", "leather", "suede", "denim", "nylon", "polyester", "acrylic",
-      "rayon", "velvet", "satin", "lace", "canvas", "cork", "foam", "fiberglass", "carbon-fiber", "rattan",
-      "wicker", "quartz", "sandstone", "limestone", "obsidian", "graphite", "wax", "resin", "enamel"
-    ],
-    "Celebrations": [
-      "birthday", "wedding", "anniversary", "graduation", "festival", "carnival", "parade", "fair", "concert", "reunion",
-      "picnic", "halloween", "christmas", "diwali", "holi", "eid", "easter", "thanksgiving", "new-year", "valentine",
-      "navratri", "durga-puja", "ganesh-chaturthi", "raksha-bandhan", "janmashtami", "onam", "pongal", "baisakhi", "lohri", "christmas-party",
-      "housewarming", "baby-shower", "farewell", "retirement", "ceremony", "inauguration", "award-ceremony", "reception", "banquet", "feast"
+      "apple", "banana", "orange", "lemon", "lime", "mango", "papaya", "pineapple", "watermelon", "guava",
+      "pomegranate", "strawberry", "blueberry", "raspberry", "blackberry", "cherry", "peach", "plum", "apricot", "pear",
+      "fig", "date", "raisin", "grape", "kiwi", "dragonfruit", "lychee", "jackfruit", "coconut", "olive",
+      "tamarind", "chikoo", "custard-apple", "muskmelon"
     ],
     "Drinks": [
-      "water", "buttermilk", "lassi", "chaas", "lemonade", "limeade", "orange-juice", "apple-juice", "mango-juice", "sugarcane-juice",
-      "coconut-water", "tea", "green-tea", "black-tea", "iced-tea", "espresso", "cappuccino", "latte", "americano", "mocha",
-      "hot-chocolate", "smoothie", "milkshake", "frappe", "soda", "cola", "tonic-water", "sparkling-water", "mineral-water", "energy-drink",
-      "sports-drink", "broth", "kombucha", "kefir", "sherbet", "rose-milk", "badam-milk", "turmeric-milk"
+      "water", "buttermilk", "lassi", "lemonade", "orange-juice", "apple-juice", "mango-juice", "sugarcane-juice", "coconut-water", "tea",
+      "green-tea", "iced-tea", "coffee", "espresso", "cappuccino", "latte", "hot-chocolate", "smoothie", "milkshake", "soda",
+      "cola", "energy-drink", "chai", "cold-coffee"
     ],
-    "Jobs & Roles": [
-      "actuary", "appraiser", "astrologer", "beekeeper", "biochemist", "bookkeeper", "botanist", "broker", "cameraman", "caretaker",
-      "cartographer", "chaplain", "clerk", "cobbler", "composer", "contractor", "curator", "customs-officer", "data-scientist", "decorator",
-      "dietitian", "evaluator", "examiner", "excavator-operator", "optician", "orthodontist", "pathologist", "pediatrician", "physiotherapist", "radiologist",
-      "urologist", "midwife", "anesthetist", "anesthesiologist", "epidemiologist", "meteorologist", "oceanographer", "paleontologist", "seismologist", "surveyor",
-      "taxidermist", "undertaker"
+    "Professions": [
+      "doctor", "surgeon", "dentist", "nurse", "teacher", "professor", "principal", "librarian", "scientist", "engineer",
+      "architect", "designer", "programmer", "accountant", "banker", "lawyer", "judge", "police-officer", "detective", "firefighter",
+      "soldier", "pilot", "astronaut", "sailor", "captain", "chef", "baker", "waiter", "barista", "farmer",
+      "gardener", "mechanic", "electrician", "plumber", "carpenter", "painter", "photographer", "journalist", "author", "poet",
+      "actor", "singer", "musician", "dancer", "director", "coach", "referee", "athlete", "trainer", "therapist",
+      "manager", "cashier", "receptionist", "politician", "tailor", "barber", "makeup-artist", "model", "security-guard", "delivery-driver",
+      "taxi-driver", "bus-driver", "truck-driver", "flight-attendant", "tour-guide", "king", "queen", "prince", "princess", "president",
+      "mayor", "magician", "clown", "bartender", "spy", "youtuber", "lifeguard", "postman", "veterinarian"
     ],
-    "Household & Furniture": [
-      "ottoman", "recliner", "futon", "bunkbed", "cot", "cradle", "crib", "bassinet", "sideboard", "side-table",
-      "nightstand", "vanity", "dressing-table", "footstool", "pouffe", "beanbag", "rocking-chair", "patio-chair", "deckchair", "folding-chair",
-      "picnic-table", "coffee-table", "console-table", "credenza", "hutch", "pantry", "cupboard", "pantry-shelf", "spice-rack", "towel-rack",
-      "toilet-seat", "washbasin", "sink", "faucet", "tap", "shower", "bathtub", "bidet", "toilet", "cistern",
-      "shower-curtain", "soap-dispenser", "toothbrush-holder", "tissue-box"
+    "Places": [
+      "airport", "railway-station", "bus-stop", "harbor", "lighthouse", "hotel", "hostel", "resort", "restaurant", "cafe",
+      "bakery", "supermarket", "mall", "market", "bookstore", "library", "museum", "theater", "cinema", "stadium",
+      "gym", "swimming-pool", "park", "playground", "garden", "zoo", "aquarium", "farm", "factory", "warehouse",
+      "office", "school", "college", "university", "classroom", "hospital", "clinic", "pharmacy", "courtroom", "prison",
+      "police-station", "fire-station", "bank", "post-office", "temple", "church", "mosque", "castle", "palace", "fort",
+      "monument", "tower", "bridge", "tunnel", "highway", "street", "village", "town", "city", "island",
+      "beach", "cliff", "mountain", "hill", "valley", "desert", "forest", "jungle", "volcano", "cave",
+      "waterfall", "river", "lake", "pond", "ocean", "campsite", "cabin", "amusement-park", "bowling-alley", "arcade",
+      "barbershop", "gas-station", "house", "apartment", "mansion", "cottage", "igloo", "tent", "treehouse", "skyscraper",
+      "garage", "barn", "windmill", "fountain", "statue"
     ],
-    "Food & Ingredients": [
-      "artichoke", "asparagus", "celery", "leek", "scallion", "shallot", "okra", "taro", "yam", "cassava",
-      "sweet-potato", "parsnip", "fennel", "celery-root", "watercress", "arugula", "endive", "chicory", "bok-choy", "pak-choi",
-      "collard-greens", "mustard-greens", "swiss-chard", "bell-pepper", "capsicum", "jalapeno", "habanero", "chili-pepper", "paprika", "saffron",
-      "cumin", "coriander", "turmeric", "cinnamon", "cardamom", "clove", "nutmeg", "peppercorn", "vanilla", "basil",
-      "oregano", "thyme", "rosemary", "parsley", "dill", "chives", "lemongrass"
+    "Household Objects": [
+      "chair", "table", "sofa", "stool", "bench", "desk", "bookshelf", "cabinet", "wardrobe", "drawer",
+      "bed", "mattress", "pillow", "blanket", "bedsheet", "quilt", "curtain", "carpet", "rug", "lamp",
+      "chandelier", "ceiling-fan", "mirror", "clock", "calendar", "vase", "flowerpot", "television", "remote-control", "speaker",
+      "radio", "headphones", "laptop", "computer", "tablet", "smartphone", "charger", "cable", "keyboard", "mouse",
+      "monitor", "printer", "router", "camera", "tripod", "flashlight", "torch", "candle", "matchbox", "lighter",
+      "umbrella", "fan", "heater", "air-conditioner", "refrigerator", "freezer", "oven", "microwave", "toaster", "kettle",
+      "blender", "mixer", "juicer", "dishwasher", "washing-machine", "dryer", "vacuum-cleaner", "broom", "mop", "dustpan",
+      "bucket", "sponge", "brush", "detergent", "iron", "hanger", "laundry-basket", "suitcase", "backpack", "wallet",
+      "purse", "key", "lock", "doorbell", "doormat", "alarm-clock", "scissors", "stapler", "tape", "glue",
+      "ruler", "calculator", "notebook", "pen", "pencil", "eraser", "sharpener", "marker", "crayon", "paintbrush",
+      "toothbrush", "toothpaste", "soap", "shampoo", "towel", "toilet-paper", "comb", "razor", "perfume", "sanitizer",
+      "shower", "bathtub", "sink", "tap", "toilet", "beanbag", "rocking-chair", "nightstand", "tissue-box"
     ],
-    "Geography": [
-      "continent", "country", "state", "province", "district", "county", "region", "territory", "border", "equator",
-      "latitude", "longitude", "meridian", "tropic", "arctic", "antarctic", "north-pole", "south-pole", "isthmus", "strait",
-      "channel", "fjord", "delta", "estuary", "tributary", "watershed", "basin", "mesa", "butte", "gorge",
-      "ravine", "escarpment", "ridge", "summit", "peak", "foothill", "pass", "saddle", "crater", "caldera",
-      "spring", "hot-spring", "lagoon", "atoll"
+    "Kitchen Items": [
+      "plate", "bowl", "cup", "mug", "glass", "jug", "bottle", "thermos", "spoon", "fork",
+      "knife", "ladle", "spatula", "whisk", "tongs", "peeler", "grater", "strainer", "rolling-pin", "chopping-board",
+      "frying-pan", "pot", "pressure-cooker", "baking-tray", "can-opener", "bottle-opener", "rice-cooker", "apron", "napkin", "jar",
+      "foil", "chopsticks"
+    ],
+    "Clothing": [
+      "shirt", "t-shirt", "sweater", "hoodie", "sweatshirt", "jacket", "coat", "blazer", "suit", "tuxedo",
+      "dress", "skirt", "jeans", "pants", "shorts", "leggings", "tracksuit", "uniform", "swimsuit", "bikini",
+      "socks", "shoes", "sneakers", "boots", "sandals", "slippers", "heels", "flip-flops", "hat", "cap",
+      "beanie", "helmet", "scarf", "shawl", "tie", "bowtie", "belt", "gloves", "watch", "bracelet",
+      "necklace", "ring", "earrings", "sunglasses", "glasses", "goggles", "raincoat", "vest", "pajamas", "bathrobe",
+      "kurta", "saree", "lehenga", "sherwani", "turban", "dupatta", "joggers"
+    ],
+    "Sports": [
+      "cricket", "football", "soccer", "basketball", "baseball", "tennis", "badminton", "volleyball", "hockey", "rugby",
+      "golf", "boxing", "wrestling", "swimming", "diving", "gymnastics", "cycling", "running", "marathon", "skating",
+      "skiing", "snowboarding", "surfing", "rowing", "sailing", "kayaking", "archery", "fencing", "judo", "karate",
+      "weightlifting", "table-tennis", "handball", "kabaddi", "chess", "carrom", "snooker", "bowling", "darts", "polo",
+      "rock-climbing", "parkour", "skateboarding", "frisbee", "formula-one", "skydiving", "dodgeball"
+    ],
+    "Vehicles": [
+      "car", "suv", "limousine", "convertible", "van", "pickup-truck", "truck", "bus", "ambulance", "firetruck",
+      "police-car", "taxi", "auto-rickshaw", "scooter", "motorcycle", "bicycle", "tricycle", "skateboard", "rollerblades", "tractor",
+      "bulldozer", "crane", "forklift", "caravan", "go-kart", "racing-car", "train", "tram", "subway", "metro",
+      "bullet-train", "cable-car", "airplane", "helicopter", "glider", "hot-air-balloon", "drone", "spaceship", "rocket", "satellite",
+      "submarine", "yacht", "sailboat", "speedboat", "ferry", "cruise-ship", "canoe", "kayak", "jet-ski"
+    ],
+    "Technology": [
+      "smartwatch", "desktop", "touchscreen", "projector", "webcam", "microphone", "earbuds", "hard-drive", "usb-drive", "memory-card",
+      "battery", "powerbank", "joystick", "gamepad", "console", "vr-headset", "robot", "microchip", "laser", "antenna",
+      "telescope", "microscope", "smart-speaker", "smart-tv", "security-camera", "wifi", "bluetooth", "gps", "qr-code"
+    ],
+    "Nature": [
+      "sun", "moon", "star", "planet", "comet", "meteor", "galaxy", "eclipse", "sunrise", "sunset",
+      "rainbow", "cloud", "fog", "mist", "snow", "thunder", "lightning", "storm", "tornado", "hurricane",
+      "cyclone", "wind", "monsoon", "rain", "wave", "iceberg", "earthquake", "oasis", "coral-reef", "rock",
+      "crystal", "fossil", "sand", "mud", "leaf", "branch", "root", "flower", "thorn", "seed",
+      "cactus", "bamboo", "grass", "sunshine", "flood", "drought", "blizzard", "rose", "tulip", "sunflower",
+      "daisy", "lily", "lotus", "jasmine", "marigold", "aloe", "banyan-tree", "coconut-tree", "pine-tree"
+    ],
+    "Musical Instruments": [
+      "piano", "guitar", "ukulele", "banjo", "violin", "cello", "harp", "sitar", "tabla", "flute",
+      "clarinet", "saxophone", "trumpet", "trombone", "harmonica", "accordion", "bagpipe", "dhol", "drums", "cymbal",
+      "tambourine", "xylophone", "gong", "bongo"
+    ],
+    "School & Office": [
+      "textbook", "diary", "folder", "clipboard", "paper", "envelope", "stamp", "letter", "postcard", "sticky-note",
+      "whiteboard", "blackboard", "chalk", "duster", "compass", "globe", "map", "dictionary", "highlighter", "paperclip",
+      "report-card", "certificate", "diploma", "lunchbox", "water-bottle", "homework", "exam", "recess"
+    ],
+    "Body Parts": [
+      "head", "face", "hair", "eyebrow", "eye", "ear", "nose", "cheek", "chin", "mouth",
+      "lip", "tooth", "tongue", "throat", "neck", "shoulder", "arm", "elbow", "wrist", "hand",
+      "finger", "thumb", "chest", "back", "stomach", "leg", "knee", "ankle", "foot", "heel",
+      "toe", "skin", "muscle", "bone", "skeleton", "skull", "brain", "heart", "lungs", "blood"
+    ],
+    "Emotions": [
+      "happiness", "sadness", "anger", "fear", "surprise", "excitement", "boredom", "confusion", "pride", "jealousy",
+      "love", "kindness", "courage", "confidence", "patience", "honesty", "loyalty", "anxiety", "relief", "hope",
+      "loneliness", "nostalgia", "shyness", "embarrassment", "nervousness"
+    ],
+    "Games & Toys": [
+      "checkers", "ludo", "snakes-and-ladders", "monopoly", "scrabble", "sudoku", "crossword", "jigsaw-puzzle", "rubiks-cube", "dominoes",
+      "playing-cards", "poker", "marbles", "yo-yo", "kite", "fidget-spinner", "teddy-bear", "doll", "action-figure", "lego",
+      "board-game", "dice", "jump-rope", "hula-hoop", "water-gun", "puppet", "video-game", "hide-and-seek"
+    ],
+    "Travel & Adventure": [
+      "passport", "visa", "boarding-pass", "luggage", "ticket", "safari", "roadtrip", "cruise", "camping", "hiking",
+      "backpacking", "souvenir", "binoculars", "sunscreen", "sleeping-bag", "hammock", "lantern", "lifejacket", "snorkel"
+    ],
+    "Celebrations": [
+      "birthday", "wedding", "anniversary", "graduation", "festival", "carnival", "parade", "concert", "reunion", "picnic",
+      "halloween", "christmas", "diwali", "holi", "eid", "easter", "thanksgiving", "new-year", "valentine", "navratri",
+      "housewarming", "baby-shower", "fireworks"
     ],
     "Tools": [
-      "hammer", "mallet", "screwdriver", "wrench", "spanner", "pliers", "pincers", "clamp", "vise", "vice",
-      "chisel", "saw", "hacksaw", "handsaw", "jigsaw", "drill", "power-drill", "screwdriver-bit", "allen-key", "hex-key",
-      "rasp", "plane", "level", "spirit-level", "tape-measure", "measuring-tape", "crowbar", "pry-bar", "axe", "hatchet",
-      "shovel", "spade", "hoe", "rake", "pitchfork", "trowel", "wheelbarrow", "ladder", "stepladder", "paint-roller",
-      "paint-scraper", "caulking-gun", "soldering-iron", "welding-mask"
+      "hammer", "screwdriver", "wrench", "pliers", "saw", "drill", "tape-measure", "crowbar", "axe", "shovel",
+      "rake", "wheelbarrow", "ladder", "paint-roller", "flashlight", "padlock", "rope", "chainsaw"
     ]
   }
 }
