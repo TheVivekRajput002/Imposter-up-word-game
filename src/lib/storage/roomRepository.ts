@@ -1,3 +1,5 @@
+import { promises as fs } from 'fs';
+import path from 'path';
 import { Redis } from '@upstash/redis';
 import type { Room } from '@/shared/types';
 
@@ -5,8 +7,18 @@ const ROOM_TTL_SECONDS = 2 * 60 * 60; // 2 hours
 const ROOM_KEY_PREFIX = 'imposter:room:';
 const LOCK_KEY_PREFIX = 'imposter:lock:';
 
-interface GlobalMemoryStore {
-  __imposterRooms?: Map<string, Room>;
+/**
+ * Local fallback persistence directory. Used when Redis is not configured
+ * so rooms survive dev-server restarts and are visible to every process
+ * on the same machine (fixes "room not found" when joining from another
+ * device while developing locally).
+ */
+const DATA_DIR =
+  process.env.IMPOSTER_DATA_DIR ||
+  path.join(process.cwd(), '.data', 'rooms');
+
+function roomFilePath(code: string): string {
+  return path.join(DATA_DIR, `${code.toUpperCase()}.json`);
 }
 
 function getRedisClient(): Redis | null {
@@ -22,20 +34,12 @@ function getRedisClient(): Redis | null {
   return new Redis({ url, token });
 }
 
-function getMemoryMap(): Map<string, Room> {
-  const g = globalThis as unknown as GlobalMemoryStore;
-  if (!g.__imposterRooms) {
-    g.__imposterRooms = new Map<string, Room>();
-  }
-  return g.__imposterRooms;
+export function isUsingRedis(): boolean {
+  return getRedisClient() !== null;
 }
 
-export function isUsingRedis(): boolean {
-  return Boolean(
-    (process.env.UPSTASH_REDIS_REST_URL &&
-      process.env.UPSTASH_REDIS_REST_TOKEN) ||
-      (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN)
-  );
+function isExpired(room: Room): boolean {
+  return Date.now() - room.lastActivityAt >= ROOM_TTL_SECONDS * 1000;
 }
 
 export async function getRoom(code: string): Promise<Room | null> {
@@ -47,15 +51,18 @@ export async function getRoom(code: string): Promise<Room | null> {
     return data ?? null;
   }
 
-  const room = getMemoryMap().get(normalized);
-  if (!room) return null;
-
-  // Enforce 2h idle TTL in memory mode too
-  if (Date.now() - room.lastActivityAt >= ROOM_TTL_SECONDS * 1000) {
-    getMemoryMap().delete(normalized);
+  // File-based fallback: read from disk so every process sees the same data
+  try {
+    const raw = await fs.readFile(roomFilePath(normalized), 'utf8');
+    const room = JSON.parse(raw) as Room;
+    if (isExpired(room)) {
+      await fs.unlink(roomFilePath(normalized)).catch(() => {});
+      return null;
+    }
+    return room;
+  } catch {
     return null;
   }
-  return room;
 }
 
 export async function saveRoom(room: Room): Promise<void> {
@@ -69,7 +76,11 @@ export async function saveRoom(room: Room): Promise<void> {
     return;
   }
 
-  getMemoryMap().set(normalized, room);
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const target = roomFilePath(normalized);
+  const tmp = `${target}.${process.pid}.tmp`;
+  await fs.writeFile(tmp, JSON.stringify(room));
+  await fs.rename(tmp, target);
 }
 
 export async function deleteRoom(code: string): Promise<void> {
@@ -81,7 +92,7 @@ export async function deleteRoom(code: string): Promise<void> {
     return;
   }
 
-  getMemoryMap().delete(normalized);
+  await fs.unlink(roomFilePath(normalized)).catch(() => {});
 }
 
 export async function roomExists(code: string): Promise<boolean> {
@@ -90,8 +101,18 @@ export async function roomExists(code: string): Promise<boolean> {
 }
 
 /**
- * Runs a read-modify-write callback under a short per-room lock when Redis is enabled,
- * preventing race conditions when multiple players vote or submit simultaneously.
+ * Per-room async mutex for the local (file-based) mode. Without Redis there
+ * was previously NO locking, so two simultaneous player actions (e.g. two
+ * votes arriving together) could interleave at await points and one would
+ * overwrite the other. A promise chain guarantees serial read-modify-write
+ * per room code within this process.
+ */
+const localLocks = new Map<string, Promise<unknown>>();
+
+/**
+ * Runs a read-modify-write callback under a short per-room lock:
+ * - Redis mode: distributed lock via SET NX
+ * - Local mode: in-process promise-chain mutex
  */
 export async function withRoomLock<T>(
   code: string,
@@ -99,7 +120,22 @@ export async function withRoomLock<T>(
 ): Promise<T> {
   const redis = getRedisClient();
   if (!redis) {
-    return fn();
+    const key = code.toUpperCase();
+    const previous = localLocks.get(key) ?? Promise.resolve();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    localLocks.set(
+      key,
+      previous.then(() => gate)
+    );
+    await previous;
+    try {
+      return await fn();
+    } finally {
+      release();
+    }
   }
 
   const lockKey = `${LOCK_KEY_PREFIX}${code.toUpperCase()}`;

@@ -73,7 +73,7 @@ export async function GET(
 
   if (responsePayload.notFound) {
     return NextResponse.json(
-      { ok: false, error: 'Room expired' },
+      { ok: false, error: 'Room not found' },
       { status: 404, headers: { 'Cache-Control': 'no-store' } }
     );
   }

@@ -76,7 +76,7 @@ export async function POST(
   const outcome = await withRoomLock(code, async () => {
     const room = await getRoom(code);
     if (!room) {
-      return { status: 404, body: { ok: false, error: 'Room expired' } };
+      return { status: 404, body: { ok: false, error: 'Room not found' } };
     }
 
     const player = room.players.find((p) => p.id === playerId);
